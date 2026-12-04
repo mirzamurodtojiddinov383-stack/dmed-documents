@@ -1,458 +1,282 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DMED Documents</title>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <title>DMED — Hujjatlarni Tekshirish Portali</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
       margin: 0;
-      min-height: 100vh;
-      background: #f3f6fa;
-      color: #162238;
-      display: flex;
-      flex-direction: column;
+      padding: 20px;
+      color: #1f2937;
     }
-    .topbar {
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
       background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      color: #0f4c81;
-    }
-    .brand-badge {
-      background: #0f4c81;
-      color: #fff;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      letter-spacing: 0.5px;
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
     }
     .tabs {
       display: flex;
-      gap: 8px;
-    }
-    .tab-btn {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #334155;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .tab-btn.active {
-      background: #0f4c81;
-      color: #fff;
-      border-color: #0f4c81;
-    }
-    .container {
-      width: 100%;
-      max-width: 960px;
-      margin: 28px auto;
-      padding: 0 16px;
-      flex: 1;
-    }
-    .card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 6px 24px rgba(15, 76, 129, 0.05);
-    }
-    .pin-card {
-      max-width: 420px;
-      margin: 24px auto;
-      text-align: center;
-      padding: 32px 24px;
-    }
-    .pin-title {
-      font-size: 18px;
-      font-weight: 600;
-      margin: 14px 0 6px;
-      color: #0f172a;
-    }
-    .pin-sub {
-      font-size: 13px;
-      color: #64748b;
-      margin-bottom: 22px;
-    }
-    .pin-boxes {
-      display: flex;
-      justify-content: center;
       gap: 10px;
       margin-bottom: 20px;
     }
-    .pin-box {
-      width: 52px;
-      height: 58px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      text-align: center;
-      font-size: 24px;
-      font-weight: 700;
-      color: #0f172a;
-      outline: none;
-    }
-    .pin-box:focus {
-      border-color: #0f4c81;
-      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
-    }
-    .btn-primary {
-      width: 100%;
-      background: #0f4c81;
-      color: #fff;
-      border: none;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 8px;
       cursor: pointer;
+      font-weight: bold;
     }
-    .btn-primary:hover { background: #0c3d68; }
-    .pin-hint {
-      margin-top: 18px;
-      font-size: 12px;
-      color: #64748b;
-      background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px dashed #cbd5e1;
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
     }
-    .error-msg {
-      color: #dc2626;
-      font-size: 13px;
-      margin-bottom: 12px;
-      min-height: 18px;
+    .panel {
+      display: none;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 760px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-    .field { margin-bottom: 14px; }
-    .field label {
+    .panel.active {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
     }
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
       font-size: 14px;
     }
-    .qr-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 18px;
-      background: #f8fafc;
-      min-height: 230px;
-    }
-    .doc-list {
-      margin-top: 24px;
-      display: grid;
-      gap: 12px;
-    }
-    .doc-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: #fff;
-    }
-    .doc-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-sm {
-      padding: 7px 12px;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .btn-danger {
-      color: #dc2626;
-      border-color: #fecaca;
-      background: #fef2f2;
-    }
-    .viewer-box {
-      margin-top: 20px;
-    }
-    iframe.pdf-frame {
+    input {
       width: 100%;
-      height: 540px;
+      padding: 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      margin-top: 12px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 15px;
     }
-    .hidden { display: none !important; }
+    button.primary {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .status.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status.err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    #qrcode {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .doc-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">DMED</span>
-      <span>DMED Documents</span>
-    </div>
+  <div class="container">
+    <h1>DMED Hujjat Tekshirish Portali</h1>
+
     <div class="tabs">
-      <button class="tab-btn active" id="tabPin" onclick="showView('pin')">PIN-код</button>
-      <button class="tab-btn" id="tabAdmin" onclick="showView('admin')">Admin panel</button>
+      <button class="tab-btn active" id="btnVerify" onclick="switchTab('verify')">Hujjatni tekshirish</button>
+      <button class="tab-btn" id="btnAdmin" onclick="switchTab('admin')">Admin panel</button>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- 4 KATAChALI PIN OYNA -->
-    <section id="viewPin" class="card pin-card">
-      <div class="brand" style="justify-content: center;">
-        <span class="brand-badge">DMED</span>
-        <span>DMED Documents</span>
+    <!-- FOYDALANUVCHI QISMI -->
+    <div class="panel active" id="panelVerify">
+      <div class="field">
+        <label for="verifyId">Hujjat ID</label>
+        <input type="text" id="verifyId" placeholder="Masalan: doc_1730000000000" />
       </div>
-      <div class="pin-title">Введите PIN-код для просмотра документа</div>
-      <div class="pin-sub" id="activeDocLabel">Hujjatni ochish uchun 4 xonali kodni kiriting</div>
-
-      <div class="pin-boxes" id="pinBoxes">
-        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" />
-        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" />
-        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" />
-        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" />
+      <div class="field">
+        <label for="verifyPin">4 xonali PIN kod</label>
+        <input type="text" id="verifyPin" maxlength="4" placeholder="1234" />
       </div>
-
-      <div class="error-msg" id="pinError"></div>
-      <button class="btn-primary" onclick="verifyPin()">Открыть</button>
-
-      <div class="pin-hint">
-        PIN-код указан рядом с QR-кодом на документе.
-      </div>
-
-      <div id="docViewer" class="viewer-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong id="openedDocTitle"></strong>
-          <a id="downloadDocLink" class="btn-sm" download>Yuklab olish</a>
-        </div>
-        <iframe id="pdfFrame" class="pdf-frame"></iframe>
-      </div>
-    </section>
+      <button class="primary" onclick="verifyDocument()">Hujjatni ochish</button>
+      <div id="verifyStatus"></div>
+      <div id="verifyResult"></div>
+    </div>
 
     <!-- ADMIN PANEL -->
-    <section id="viewAdmin" class="card hidden">
-      <h2 style="margin-top: 0;">Admin panel — DMED Documents</h2>
-      <div class="grid-2">
-        <div>
-          <div class="field">
-            <label>Hujjat nomi</label>
-            <input type="text" id="docTitle" placeholder="Masalan: Ma'lumotnoma №12" />
-          </div>
-          <div class="field">
-            <label>PDF fayl (2 MB gacha sinov uchun)</label>
-            <input type="file" id="docFile" accept="application/pdf" />
-          </div>
-          <div class="field">
-            <label>4 xonali PIN-kod</label>
-            <input type="text" id="docPin" inputmode="numeric" maxlength="4" placeholder="Masalan: 1234" />
-          </div>
-          <div class="error-msg" id="adminError"></div>
-          <button class="btn-primary" onclick="saveDocument()">Saqlash va QR yaratish</button>
-        </div>
-
-        <div class="qr-box">
-          <div id="qrTarget"></div>
-          <div id="qrInfo" style="margin-top: 12px; font-size: 12px; color: #475569; text-align: center;">
-            Hujjat saqlanganda QR-kod shu yerda chiqadi
-          </div>
-        </div>
+    <div class="panel" id="panelAdmin">
+      <div class="field">
+        <label for="docTitle">Hujjat nomi</label>
+        <input type="text" id="docTitle" placeholder="Masalan: Tibbiy ma'lumotnoma" />
       </div>
-
-      <h3 style="margin-top: 28px;">Saqlangan hujjatlar (shu brauzer sinovi)</h3>
-      <div id="docList" class="doc-list"></div>
-    </section>
-  </main>
+      <div class="field">
+        <label for="docPin">4 xonali PIN kod</label>
+        <input type="text" id="docPin" maxlength="4" placeholder="1234" />
+      </div>
+      <div class="field">
+        <label for="docFile">PDF fayl</label>
+        <input type="file" id="docFile" accept="application/pdf" />
+      </div>
+      <button class="primary" onclick="uploadDocument()">Saqlash va QR yaratish</button>
+      <div id="adminStatus"></div>
+      <div id="qrcode"></div>
+    </div>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'dmed_local_docs_v1';
-    let selectedDocId = null;
+    const SUPABASE_URL = 'https://taaathuwvglztmybqbcr.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Aa9kuXX3EMlf6OWx_-z_cg_Gia7XStr';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    function getDocs() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-      catch { return []; }
+    function switchTab(tab) {
+      document.getElementById('panelVerify').classList.toggle('active', tab === 'verify');
+      document.getElementById('panelAdmin').classList.toggle('active', tab === 'admin');
+      document.getElementById('btnVerify').classList.toggle('active', tab === 'verify');
+      document.getElementById('btnAdmin').classList.toggle('active', tab === 'admin');
     }
 
-    function setDocs(docs) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+    function showStatus(elId, msg, isOk) {
+      const el = document.getElementById(elId);
+      el.className = 'status ' + (isOk ? 'ok' : 'err');
+      el.textContent = msg;
     }
 
-    function showView(view) {
-      document.getElementById('viewPin').classList.toggle('hidden', view !== 'pin');
-      document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
-      document.getElementById('tabPin').classList.toggle('active', view === 'pin');
-      document.getElementById('tabAdmin').classList.toggle('active', view === 'admin');
-      if (view === 'admin') renderDocList();
-    }
-
-    // 4 katakchali PIN boshqaruvi
-    const boxes = Array.from(document.querySelectorAll('.pin-box'));
-    boxes.forEach((box, idx) => {
-      box.addEventListener('input', () => {
-        box.value = box.value.replace(/\D/g, '').slice(0, 1);
-        document.getElementById('pinError').textContent = '';
-        if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
-      });
-      box.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !box.value && idx > 0) boxes[idx - 1].focus();
-        if (e.key === 'Enter') verifyPin();
-      });
-    });
-
-    function getEnteredPin() {
-      return boxes.map(b => b.value).join('');
-    }
-
-    function clearPinBoxes() {
-      boxes.forEach(b => b.value = '');
-      boxes[0].focus();
-    }
-
-    function saveDocument() {
+    async function uploadDocument() {
       const title = document.getElementById('docTitle').value.trim();
-      const fileInput = document.getElementById('docFile');
       const pin = document.getElementById('docPin').value.trim();
-      const errEl = document.getElementById('adminError');
-      errEl.textContent = '';
-
-      if (!title) return (errEl.textContent = 'Hujjat nomini kiriting.');
-      if (!/^\d{4}$/.test(pin)) return (errEl.textContent = 'PIN-kod aniq 4 ta raqamdan iborat bo‘lishi kerak.');
+      const fileInput = document.getElementById('docFile');
       const file = fileInput.files[0];
-      if (!file) return (errEl.textContent = 'PDF faylni tanlang.');
-      if (file.size > 2 * 1024 * 1024) return (errEl.textContent = 'Sinov uchun 2 MB dan kichik PDF tanlang.');
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const id = 'doc_' + Date.now();
-        const docs = getDocs();
-        docs.unshift({ id, title, pin, fileName: file.name, dataUrl: reader.result });
-        setDocs(docs);
-        selectedDocId = id;
-
-        const baseUrl = window.location.href.split('#')[0];
-        const qrUrl = `${baseUrl}#doc=${id}`;
-        const qrTarget = document.getElementById('qrTarget');
-        qrTarget.innerHTML = '';
-        new QRCode(qrTarget, { text: qrUrl, width: 150, height: 150 });
-        document.getElementById('qrInfo').textContent = `ID: ${id} | PIN: ${pin}`;
-
-        document.getElementById('docTitle').value = '';
-        document.getElementById('docPin').value = '';
-        fileInput.value = '';
-        renderDocList();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function selectDocForPin(id) {
-      selectedDocId = id;
-      const doc = getDocs().find(d => d.id === id);
-      document.getElementById('activeDocLabel').textContent = doc ? `Hujjat: ${doc.title}` : '4 xonali PIN kiriting';
-      document.getElementById('docViewer').classList.add('hidden');
-      document.getElementById('pinError').textContent = '';
-      clearPinBoxes();
-      showView('pin');
-    }
-
-    function verifyPin() {
-      const pin = getEnteredPin();
-      const errEl = document.getElementById('pinError');
-      const docs = getDocs();
-
-      if (pin.length !== 4) {
-        errEl.textContent = 'Введите 4-значный PIN-код.';
+      if (!title || !/^\d{4}$/.test(pin) || !file) {
+        showStatus('adminStatus', 'Hujjat nomi, 4 xonali raqamli PIN va PDF faylni to‘liq kiriting.', false);
         return;
       }
 
-      const target = selectedDocId ? docs.find(d => d.id === selectedDocId) : null;
-      const matched = target ? (target.pin === pin ? target : null) : docs.find(d => d.pin === pin);
+      showStatus('adminStatus', 'Yuklanmoqda...', true);
+      document.getElementById('qrcode').innerHTML = '';
 
-      if (!matched) {
-        errEl.textContent = 'Неверный PIN-код.';
+      const docId = 'doc_' + Date.now();
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${docId}_${safeName}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from('documents')
+        .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
+
+      if (uploadError) {
+        showStatus('adminStatus', 'Storage xatosi: ' + uploadError.message, false);
         return;
       }
 
-      selectedDocId = matched.id;
-      errEl.textContent = '';
-      document.getElementById('openedDocTitle').textContent = matched.title;
-      document.getElementById('pdfFrame').src = matched.dataUrl;
-      const dl = document.getElementById('downloadDocLink');
-      dl.href = matched.dataUrl;
-      dl.download = matched.fileName || 'document.pdf';
-      document.getElementById('docViewer').classList.remove('hidden');
-    }
+      const { error: dbError } = await supabaseClient
+        .from('documents')
+        .insert([
+          {
+            id: docId,
+            title: title,
+            pin: pin,
+            file_name: file.name,
+            file_path: filePath
+          }
+        ]);
 
-    function deleteDoc(id) {
-      setDocs(getDocs().filter(d => d.id !== id));
-      if (selectedDocId === id) selectedDocId = null;
-      renderDocList();
-    }
-
-    function renderDocList() {
-      const list = document.getElementById('docList');
-      const docs = getDocs();
-      if (!docs.length) {
-        list.innerHTML = '<div style="color:#64748b; font-size:14px;">Hali hujjat qo‘shilmagan.</div>';
+      if (dbError) {
+        showStatus('adminStatus', 'Baza xatosi: ' + dbError.message, false);
         return;
       }
-      list.innerHTML = docs.map(d => `
-        <div class="doc-item">
-          <div>
-            <strong>${d.title}</strong>
-            <div style="font-size:12px; color:#64748b;">ID: ${d.id} • PIN: ${d.pin}</div>
-          </div>
-          <div class="doc-actions">
-            <button class="btn-sm" onclick="selectDocForPin('${d.id}')">PIN oynada ochish</button>
-            <button class="btn-sm btn-danger" onclick="deleteDoc('${d.id}')">O‘chirish</button>
-          </div>
-        </div>
-      `).join('');
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?id=${encodeURIComponent(docId)}`;
+
+      showStatus(
+        'adminStatus',
+        `Saqlandi!\nID: ${docId}\nPIN: ${pin}\nHavola: ${shareUrl}`,
+        true
+      );
+
+      new QRCode(document.getElementById('qrcode'), {
+        text: shareUrl,
+        width: 180,
+        height: 180
+      });
     }
 
-    // URL hash orqali kirish (#doc=...)
-    const hashMatch = window.location.hash.match(/doc=([^&]+)/);
-    if (hashMatch) {
-      selectedDocId = hashMatch[1];
-      const doc = getDocs().find(d => d.id === selectedDocId);
-      if (doc) {
-        document.getElementById('activeDocLabel').textContent = `Hujjat: ${doc.title}`;
+    async function verifyDocument() {
+      const docId = document.getElementById('verifyId').value.trim();
+      const pin = document.getElementById('verifyPin').value.trim();
+      const resultEl = document.getElementById('verifyResult');
+      resultEl.innerHTML = '';
+
+      if (!docId || !/^\d{4}$/.test(pin)) {
+        showStatus('verifyStatus', 'Hujjat ID va 4 xonali PIN kodni kiriting.', false);
+        return;
       }
+
+      showStatus('verifyStatus', 'Tekshirilmoqda...', true);
+
+      const { data, error } = await supabaseClient
+        .from('documents')
+        .select('id, title, pin, file_name, file_path')
+        .eq('id', docId)
+        .eq('pin', pin)
+        .maybeSingle();
+
+      if (error) {
+        showStatus('verifyStatus', 'Xatolik: ' + error.message, false);
+        return;
+      }
+
+      if (!data) {
+        showStatus('verifyStatus', 'Hujjat topilmadi yoki PIN noto‘g‘ri.', false);
+        return;
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from('documents')
+        .getPublicUrl(data.file_path);
+
+      showStatus('verifyStatus', `Tasdiqlandi: ${data.title} (${data.file_name})`, true);
+      resultEl.innerHTML = `<a class="doc-link" href="${publicUrlData.publicUrl}" target="_blank" rel="noopener">PDF hujjatni ochish</a>`;
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const idFromUrl = params.get('id');
+      if (idFromUrl) {
+        document.getElementById('verifyId').value = idFromUrl;
+        switchTab('verify');
+      }
+    });
   </script>
 </body>
 </html>
